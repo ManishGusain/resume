@@ -12,6 +12,10 @@
                 display: none !important;
             }
 
+            #themeToggleBtn {
+                display: none !important;
+            }
+
             .no-print {
                 display: none !important;
                 /* Hide button in PDF */
@@ -36,6 +40,23 @@
             --muted: #555555;
             --rule: #d7d7d7;
             --accent: #111111;
+            --highlight-bg: yellow;
+            /* Default highlight background color */
+            --highlight-text: #000;
+            /* Default highlight text color */
+        }
+
+        /* Dark theme variables */
+        [data-theme="dark"] {
+            --text: #e0e0e0;
+            --muted: #bbb;
+            --rule: #444;
+            --accent: #f5f5f5;
+            background-color: #121212;
+            --highlight-bg: #e0e0e0;
+            /* Dark mode highlight background (green) */
+            --highlight-text: #121212;
+            /* Dark mode highlight text color (white) */
         }
 
         * {
@@ -44,7 +65,6 @@
 
         body {
             margin: 0;
-            /* padding:0; */
             font-size: 14px;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen,
                 Ubuntu, Cantarell, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji",
@@ -52,16 +72,18 @@
             color: var(--text);
             line-height: 1.45;
             background: #ffffff;
+            transition: background-color 0.3s, color 0.3s;
         }
 
-        li,p{
+        li,
+        p {
             line-height: 18px;
         }
 
         .page {
             max-width: 820px;
             margin: auto;
-            padding: 0 24px 0 24px;
+            padding: 0 24px 24px 24px;
         }
 
         /* ----- Header ----- */
@@ -93,7 +115,6 @@
             background: var(--rule);
             margin-top: 14px;
         }
-
 
         .name {
             font-size: 20px;
@@ -164,7 +185,6 @@
 
         ul.bullets li {
             margin: 4px 0;
-            /* line-height: 15px; */
         }
 
         /* ----- Skills ----- */
@@ -179,7 +199,10 @@
 
         /* Projects */
         .highlight {
-            background-color: yellow;
+            background-color: var(--highlight-bg);
+            /* Background color */
+            color: var(--highlight-text);
+            /* Text color */
         }
 
         @media print {
@@ -193,15 +216,42 @@
                 text-decoration: none;
             }
         }
+
+        /* Button styles*/
+        #downloadBtn,
+        #themeToggleBtn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #eeeded;
+            color: #111;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            border: 1px solid #afaeae;
+            width: 40px;
+            height: 40px;
+        }
+
+        #downloadBtn img,
+        #themeToggleBtn img {
+            width: 25px;
+            height: 25px;
+        }
     </style>
 </head>
 
 <body>
-    <!-- Download Button -->
-    <div style="text-align: right; margin-bottom: 12px;">
-        <button id="downloadBtn"
-            style="background:#111; color:#fff; border:none; padding:8px 16px; border-radius:6px; cursor:pointer; font-size:14px;">
-            Download PDF
+    <!-- Download and Theme Toggle Button -->
+    <div
+        style="display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 12px; margin-top: 20px; margin-right: 20px;">
+        <button id="downloadBtn">
+            <img src="https://cdn-icons-png.flaticon.com/512/1091/1091007.png" alt="Download Icon">
+        </button>
+
+        <button id="themeToggleBtn">
+            <img src="https://cdn-icons-png.flaticon.com/512/5558/5558234.png" alt="Toggle Icon">
         </button>
     </div>
 
@@ -315,15 +365,6 @@
                     "Wrote unit/integration test cases to improve reliability and reduce production bugs."
                 ]
             },
-            // {
-            //     "title": "Contract Work",
-            //     "company": "Stealth Startup",
-            //     "date": "08/23 – 12/23",
-            //     "bullets": [
-            //         "Translated product vision into clean, reusable code with focus on scalable architecture.",
-            //         "Collaborated with stakeholders to iterate quickly and ensure timely feature delivery."
-            //     ]
-            // },
             {
                 "title": "Full Stack Engineer",
                 "company": "Embifi",
@@ -353,7 +394,6 @@
                     "Fixed bugs, improved software quality, and collaborated on code reviews with senior developers."
                 ]
             }
-
         ];
 
         const expContainer = document.getElementById("experience");
@@ -380,18 +420,27 @@
 
             expContainer.appendChild(article);
         });
-    </script>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.9.3/html2pdf.bundle.min.js"></script>
-    <script>
+        // Toggle Dark Mode
+        document.getElementById("themeToggleBtn").addEventListener("click", () => {
+            const body = document.body;
+            const isDarkMode = body.getAttribute("data-theme") === "dark";
+            if (isDarkMode) {
+                body.removeAttribute("data-theme");
+            } else {
+                body.setAttribute("data-theme", "dark");
+            }
+        });
+
+        // PDF download functionality
         document.getElementById("downloadBtn").addEventListener("click", () => {
             const element = document.querySelector(".page");
 
             const opt = {
                 margin: 0,
                 filename: 'Manish_Gusain_Resume.pdf',
-                image: { type: 'jpeg', quality: 1 },          // best image quality
-                html2canvas: { scale: 4, useCORS: true },     // ↑ scale = sharper
+                image: { type: 'jpeg', quality: 1 },
+                html2canvas: { scale: 4, useCORS: true },
                 jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
                 pagebreak: { mode: ['avoid-all'] }
             };
@@ -399,6 +448,8 @@
             html2pdf().set(opt).from(element).save();
         });
     </script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.9.3/html2pdf.bundle.min.js"></script>
 </body>
 
 </html>
